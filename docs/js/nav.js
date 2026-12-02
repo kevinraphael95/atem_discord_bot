@@ -1,8 +1,8 @@
 (function () {
   const pages = [
-    { href: 'install.html',    label: 'Installation' },
+    { href: 'installation.html',    label: 'Installation' },
     { href: 'commandes.html',  label: 'Commandes' },
-    { href: 'vaactdeck.html',  label: 'DECKS VAACT' },
+    { href: 'decks.html',  label: 'DECKS VAACT' },
     { href: 'minijeux.html',   label: 'Mini-jeux' },
   ];
   const themes = [
