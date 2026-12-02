@@ -4,6 +4,144 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Installation — Atem</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/nav.js" defer></script>
+</head>
+<body>
+
+<div class="atmo"></div>
+<div class="top-bar"></div>
+
+<div class="phdr">
+  <h1 class="pttl">
+    <span class="t1">Installation</span>
+  </h1>
+  <p class="psub">Tout ce qu'il faut pour faire tourner Atem sur ton propre serveur Discord.</p>
+  <div class="orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+</div>
+
+<div class="content mid">
+  <p class="sec-lbl">Étapes d'installation</p>
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <p class="step-title">Prérequis</p>
+        <p class="step-desc">Avant de commencer, assure-toi d'avoir :</p>
+        <div class="req-list">
+          <span class="req-tag">Python 3.10+</span>
+          <span class="req-tag">pip</span>
+          <span class="req-tag">Git</span>
+          <span class="req-tag">Compte Discord Dev</span>
+        </div>
+        <p class="step-desc mt-1">Un bot Discord créé sur le <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a> avec les intentions <em>Message Content</em> et <em>Server Members</em> activées.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <p class="step-title">Cloner le dépôt</p>
+        <p class="step-desc">Récupère le code source depuis GitHub :</p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+          <code>git clone https://github.com/kevinraphael95/atem.git
+cd atem</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <p class="step-title">Installer les dépendances</p>
+        <p class="step-desc">Installe toutes les bibliothèques Python requises :</p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+          <code>pip install -r requirements.txt</code>
+        </div>
+        <div class="note">
+          <strong>Conseil :</strong> Utilise un environnement virtuel Python (<code>python -m venv venv</code>) pour isoler les dépendances.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <p class="step-title">Configurer le token</p>
+        <p class="step-desc">Crée un fichier <code>.env</code> à la racine du projet :</p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+          <code><span class="comment"># .env</span>
+DISCORD_TOKEN=ton_token_ici</code>
+        </div>
+        <div class="note">
+          <strong>Important :</strong> Ne partage jamais ton token. Ajoute <code>.env</code> à ton <code>.gitignore</code>.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <p class="step-title">Lancer le bot</p>
+        <p class="step-desc">Démarre Atem avec :</p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+          <code>python bot.py</code>
+        </div>
+        <p class="step-desc mt-1">Si tout est correct, le bot apparaîtra en ligne. Teste avec <code>!help</code>.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-body">
+        <p class="step-title">Synchroniser les commandes slash</p>
+        <p class="step-desc">Pour activer les commandes slash Discord, lance dans un salon :</p>
+        <div class="code-block"><code>!sync</code></div>
+        <p class="step-desc mt-1">Les commandes slash seront disponibles après quelques secondes.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="licence-box mt-3">
+    <p class="licence-title">Licence</p>
+    <p class="licence-text">
+      Ce projet est distribué sous licence
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)</a>.<br><br>
+      Attribution requise : <em>« Matériel par kevinraphael95, sous licence CC BY-NC-SA 4.0 »</em>
+    </p>
+  </div>
+
+</div>
+
+<!--
+<footer>
+  <p class="foot-copy">© kevinraphael95 · CC BY-NC-SA 4.0</p>
+</footer>
+-->
+
+<script>
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copié !';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="fr" data-theme="shinigami">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Installation — Atem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Noto+Serif+JP:wght@300;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
