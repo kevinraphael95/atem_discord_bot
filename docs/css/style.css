@@ -26,6 +26,7 @@
   --nav-h:   60px;
   --pad-x:   3rem;
   --w-narrow: 700px;
+  --w-mid:   840px;
   --w-site:  1080px;
   --w-wide:  1150px;
   --radius:  2px;
@@ -213,6 +214,7 @@ nav {
   margin: 2rem auto 5rem; padding: 0 var(--pad-x);
 }
 .content.narrow { max-width: var(--w-narrow); }
+.content.mid    { max-width: var(--w-mid); }
 .content.wide   { max-width: var(--w-wide); }
 .content.full   { max-width: none; }
 
