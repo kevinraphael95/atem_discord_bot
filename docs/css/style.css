@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════
    KISUKE URAHARA BOT — style.css (feuille unique)
-   1. Imports & thèmes     8. Boutons
+   1. Imports & polices    8. Boutons
    2. Tokens               9. Formulaires
    3. Reset               10. Composants (panel, tag, note, code…)
    4. Fond & barres       11. Home / Hero
@@ -8,13 +8,114 @@
    6. Header de page      13. Commandes
    7. Layout & sections   14. Deck / recherche
                           15. Footer · Utilitaires · Responsive
-   Les couleurs viennent UNIQUEMENT de themes/*.css
+   Thèmes (shadowrealm / whitedragon) intégrés dans ce fichier : voir « THÈMES »
    ═══════════════════════════════════════════════════════ */
 
 /* ── 1. IMPORTS & THÈMES ─────────────────────────────── */
 @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Noto+Serif+JP:wght@300;700&family=JetBrains+Mono:wght@400;500&display=swap');
-@import url('./themes/shadowrealm.css');
-@import url('./themes/whitedragon.css');
+
+
+/* ── THÈMES ──────────────────────────────────────────────
+   shadowrealm = défaut (s'applique même sans data-theme)
+   whitedragon doit rester APRÈS : même spécificité, le dernier gagne */
+:root,
+[data-theme="shadowrealm"] {
+  color-scheme: dark;
+  /* fonds */
+  --void:    #35305a;
+  --deep:    #3d3866;
+  --panel:   #464075;
+  --surface: #504a82;
+  --rim:     #5a5490;
+  --border:  rgba(255,255,255,.22);
+  /* or */
+  --gold:      #d4982e;
+  --gold-lt:   #f0c458;
+  --gold-pale: rgba(212,152,46,.20);
+  --gold-glow: rgba(212,152,46,.40);
+  --gold-line: rgba(212,152,46,.30);
+  /* violet */
+  --rei:      #7040b8;
+  --rei-mid:  #9660e0;
+  --rei-lt:   #c8a0ff;
+  --rei-pale: rgba(150,96,224,.22);
+  --rei-glow: rgba(150,96,224,.48);
+  /* rouge */
+  --red:      #b01828;
+  --red-lt:   #e83a54;
+  --red-pale: rgba(200,40,60,.18);
+  --red-glow: rgba(200,40,60,.38);
+  --red-line: rgba(200,40,60,.28);
+  /* texte */
+  --white: #f5f2ff;
+  --text:  #ede9ff;
+  --muted: #bab5d8;
+  --dim:   #8e89b0;
+  /* états */
+  --ok-bg: #122b20; --ok-bd: #1a9e4e; --ok-tx: #5ef09a;
+  --ko-bg: #2a1018; --ko-bd: #b82222; --ko-tx: #ff8585;
+  --yw-bg: #261a06; --yw-bd: #a8500e; --yw-tx: #ffd060;
+  /* spécial */
+  --surv-bg: #2c2848;
+  --surv-bd: rgba(200,160,255,.50);
+  --surv-tx: #f0eaff;
+  /* effets */
+  --atmo-1: rgba(150,96,224,.24);
+  --atmo-2: rgba(212,152,46,.13);
+  --atmo-3: rgba(150,96,224,.11);
+  /* ui */
+  --top-bar-grad: linear-gradient(90deg, transparent 0%, #7040b8 12%, #d4982e 32%, #f0c458 50%, #d4982e 68%, #7040b8 88%, transparent 100%);
+  --nav-bg: rgba(46,42,74,.97);
+}
+
+[data-theme="whitedragon"] {
+  color-scheme: light;
+  /* fonds */
+  --void:    #f0f6ff;
+  --deep:    #e4eeff;
+  --panel:   #ffffff;
+  --surface: #edf4ff;
+  --rim:     #c8daef;
+  --border:  rgba(10,30,80,.12);
+  /* accent (bleu dragon) */
+  --gold:      #1a56c4;
+  --gold-lt:   #4d8eff;
+  --gold-pale: rgba(77,142,255,.10);
+  --gold-glow: rgba(77,142,255,.30);
+  --gold-line: rgba(77,142,255,.22);
+  /* énergie */
+  --rei:      #0d3fa6;
+  --rei-mid:  #2570e8;
+  --rei-lt:   #7eb8ff;
+  --rei-pale: rgba(37,112,232,.12);
+  --rei-glow: rgba(37,112,232,.32);
+  /* rouge */
+  --red:      #b91c1c;
+  --red-lt:   #ef4444;
+  --red-pale: rgba(239,68,68,.10);
+  --red-glow: rgba(239,68,68,.22);
+  --red-line: rgba(239,68,68,.18);
+  /* texte */
+  --white:  #060e24;
+  --text:   #0f1e42;
+  --muted:  #3a5280;
+  --dim:    #6a82a8;
+  /* états */
+  --ok-bg: #f0fdf4; --ok-bd: #15803d; --ok-tx: #166534;
+  --ko-bg: #fef2f2; --ko-bd: #dc2626; --ko-tx: #991b1b;
+  --yw-bg: #fffbeb; --yw-bd: #d97706; --yw-tx: #92400e;
+  /* spécial */
+  --surv-bg: #e8f1ff;
+  --surv-bd: rgba(37,112,232,.35);
+  --surv-tx: #0d2a6e;
+  /* effets */
+  --atmo-1: rgba(37,112,232,.12);
+  --atmo-2: rgba(126,184,255,.18);
+  --atmo-3: rgba(37,112,232,.05);
+  /* ui */
+  --top-bar-grad: linear-gradient(90deg, transparent 0%, #0d3fa6 12%, #4d8eff 30%, #a8d0ff 50%, #4d8eff 70%, #0d3fa6 88%, transparent 100%);
+  --nav-bg: rgba(230,240,255,.97);
+}
 
 /* ── 2. TOKENS (non-couleur, écrasables par un thème) ── */
 :where(:root) {
@@ -35,7 +136,7 @@
 
 /* ── 3. RESET ────────────────────────────────────────── */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--void); }
 body {
   background: var(--void);
   color: var(--text);
