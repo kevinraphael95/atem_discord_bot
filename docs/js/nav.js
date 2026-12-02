@@ -6,26 +6,26 @@
     { href: 'minijeux.html',   label: 'Mini-jeux' },
   ];
   const themes = [
-    { id: 'shadowrealm',    label: 'Shadow Realm',        icon: '👤' },
-    { id: 'whitedragon',    label: 'Dragon Blanc',        icon: '🐲' }
+    { id: 'shadowrealm', label: 'Shadow Realm', icon: '👤' },
+    { id: 'whitedragon', label: 'Dragon Blanc', icon: '🐲' }
   ];
 
   // ── CALCUL DU PRÉFIXE ─────────────────────────────────
-  // Détecte la profondeur dans l'arborescence et remonte si besoin
   const parts = location.pathname.split('/').filter(Boolean);
-  // On cherche si on est dans un sous-dossier connu
   const SUB_DIRS = ['minijeux']; // ajoute ici d'autres sous-dossiers si besoin
   const inSub = parts.length >= 2 && SUB_DIRS.includes(parts[parts.length - 2]);
   const prefix = inSub ? '../' : '';
 
   const current = parts[parts.length - 1] || 'index.html';
 
-  const validThemes = ['shadowrealm', 'whitedragon'];
-  const saved = localStorage.getItem('atem-theme');
+  // ── THÈME ─────────────────────────────────────────────
+  // (le script inline du <head> l'a déjà posé avant le rendu ; on le relit ici)
+  const validThemes = themes.map(t => t.id);
+  let saved = null;
+  try { saved = localStorage.getItem('atem-theme'); } catch (e) {}
   const savedTheme = validThemes.includes(saved) ? saved : 'shadowrealm';
   document.documentElement.setAttribute('data-theme', savedTheme);
 
-  // Détection page active : on compare juste le nom de fichier
   function isActive(href) {
     const hrefFile = href.split('/').pop();
     return current === hrefFile || (current === '' && hrefFile === 'index.html');
@@ -42,11 +42,11 @@
   }).join('\n  ');
 
   const themeOptions = themes.map(t =>
-    `<button class="theme-opt" data-theme="${t.id}" title="${t.label}">${t.icon} ${t.label}</button>`
+    `<button class="theme-opt" data-theme-id="${t.id}" title="${t.label}">${t.icon} ${t.label}</button>`
   ).join('');
 
   const drawerThemeOptions = themes.map(t =>
-    `<button class="drawer-theme-opt" data-theme="${t.id}">${t.icon} ${t.label}</button>`
+    `<button class="drawer-theme-opt" data-theme-id="${t.id}">${t.icon} ${t.label}</button>`
   ).join('');
 
   const activeTheme = themes.find(t => t.id === savedTheme) || themes[0];
@@ -65,7 +65,7 @@
         ${themeOptions}
       </div>
     </div>
-    <button class="ham" id="ham" onclick="toggleNav()"><span></span><span></span><span></span></button>
+    <button class="ham" id="ham" aria-label="Menu" onclick="toggleNav()"><span></span><span></span><span></span></button>
   </div>
 </nav>
 <div class="drawer" id="drawer">
@@ -79,14 +79,16 @@
 </div>
 `);
 
+  const menu = document.getElementById('themeMenu');
+
   document.getElementById('themeToggle').addEventListener('click', function (e) {
     e.stopPropagation();
-    document.getElementById('themeMenu').classList.toggle('open');
+    menu.classList.toggle('open');
   });
 
   function updateThemeButtons(themeId) {
     document.querySelectorAll('.theme-opt, .drawer-theme-opt').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.theme === themeId);
+      btn.classList.toggle('active', btn.dataset.themeId === themeId);
     });
     const active = themes.find(t => t.id === themeId);
     if (active) {
@@ -97,18 +99,18 @@
   updateThemeButtons(savedTheme);
 
   document.addEventListener('click', function (e) {
-    const btn = e.target.closest('[data-theme]');
+    // Choix d'un thème (boutons seulement, pas <html data-theme>)
+    const btn = e.target.closest('.theme-opt, .drawer-theme-opt');
     if (btn) {
-      const t = btn.dataset.theme;
+      const t = btn.dataset.themeId;
       document.documentElement.setAttribute('data-theme', t);
-      localStorage.setItem('atem-theme', t);
+      try { localStorage.setItem('atem-theme', t); } catch (err) {}
       updateThemeButtons(t);
-      document.getElementById('themeMenu').classList.remove('open');
+      menu.classList.remove('open');
+      return;
     }
-    if (!e.target.closest('#themeSwitcher')) {
-      const m = document.getElementById('themeMenu');
-      if (m) m.classList.remove('open');
-    }
+    // Clic ailleurs : ferme le menu
+    if (!e.target.closest('#themeSwitcher')) menu.classList.remove('open');
   });
 
   window.toggleNav = function () {
