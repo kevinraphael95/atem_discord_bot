@@ -5,34 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Decks VAACT — Atem</title>
 <script>const t=localStorage.getItem('shinigami-theme');document.documentElement.setAttribute('data-theme',['shinigami','quincy'].includes(t)?t:'shinigami');</script>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/decks.css">
 <script src="js/nav.js" defer></script>
 <script src="js/decks.js" defer></script>
 </head>
 <body>
+<div class="atmo"></div>
+<div class="top-bar"></div>
+
 <div class="phdr">
   <h1 class="pttl">
     <span class="t1">Decks VAACT</span>
   </h1>
   <p class="psub">Recherche de decks Yu-Gi-Oh! + cartes officielles</p>
 </div>
+
 <div class="gwrap">
   <!-- CONTROLS -->
   <div class="deck-controls">
-    <select id="saisonSelect">
+    <select id="saisonSelect" class="select">
       <option value="">📅 Saison</option>
     </select>
-    <select id="duellisteSelect" disabled>
+    <select id="duellisteSelect" class="select" disabled>
       <option value="">👤 Duelliste</option>
     </select>
   </div>
+
   <!-- SEARCH -->
   <div class="search-box">
-    <input id="searchInput" placeholder="🔍 Rechercher un deck..." autocomplete="off">
+    <input id="searchInput" class="input" placeholder="🔍 Rechercher un deck..." autocomplete="off">
     <div id="suggestions"></div>
   </div>
+
   <!-- DISPLAY -->
   <div id="deckDisplay" class="deck-display"></div>
 </div>
