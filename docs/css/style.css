@@ -6,7 +6,7 @@
    4. Fond & barres       11. Home / Hero
    5. Navigation          12. Étapes (installation)
    6. Header de page      13. Commandes
-   7. Layout & sections   14. Deck / recherche
+   7. Layout & sections   14. Mini-jeux      
                           15. Footer · Utilitaires · Responsive
    Thèmes (shadowrealm / whitedragon) intégrés dans ce fichier : voir « THÈMES »
    ═══════════════════════════════════════════════════════ */
@@ -596,7 +596,54 @@ nav {
   background: var(--rei-pale); border: 1px solid rgba(30,127,232,.15); border-left: 2px solid rgba(30,127,232,.4);
 }
 
-/* ── 14. (deck / recherche : voir sections 9 & 10) ───── */
+/* ── 14. MINI-JEUX ───────────────────────────────────── */
+.games-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; overflow: hidden;
+  background: var(--gold-line); border: 1px solid var(--gold-line);
+}
+.game-card {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: .8rem;
+  padding: 2rem 1.6rem; background: var(--panel);
+  color: inherit; text-decoration: none;
+  opacity: 0; animation: rise .6s forwards;
+  transition: background .25s, transform .25s;
+}
+.game-card:nth-child(1) { animation-delay: .30s; }
+.game-card:nth-child(2) { animation-delay: .42s; }
+.game-card:nth-child(3) { animation-delay: .54s; }
+.game-card:nth-child(4) { animation-delay: .66s; }
+.game-card:nth-child(5) { animation-delay: .78s; }
+.game-card:nth-child(6) { animation-delay: .90s; }
+.game-card:nth-child(7) { animation-delay: 1.02s; }
+.game-card:nth-child(n+8) { animation-delay: 1.14s; }
+.game-card::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, var(--rei-mid), var(--red-lt));
+  transform: scaleX(0); transition: transform .35s;
+}
+.game-card:hover { background: var(--rei-pale); transform: translateY(-2px); }
+.game-card:hover::after { transform: scaleX(1); }
+
+.game-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
+.game-icon { font-size: 2rem; line-height: 1; }
+.game-badge {
+  font-family: var(--font-title); font-size: .58rem; letter-spacing: .15em; text-transform: uppercase;
+  padding: .2rem .55rem; white-space: nowrap;
+  color: var(--gold); border: 1px solid var(--gold-line);
+}
+.game-name { font-family: var(--font-title); font-weight: 700; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-lt); }
+.game-desc { flex: 1; font-size: .95rem; color: var(--text); line-height: 1.6; }
+.game-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--gold-line);
+}
+.game-meta { font-size: .8rem; color: var(--muted); font-style: italic; }
+.game-arrow {
+  font-family: var(--font-title); font-size: .72rem; letter-spacing: .1em; color: var(--gold);
+  opacity: 0; transform: translateX(-6px); transition: all .3s;
+}
+.game-card:hover .game-arrow { opacity: 1; transform: translateX(0); }
 
 /* ── 15. FOOTER · UTILITAIRES · ANIMATIONS ───────────── */
 footer {
@@ -636,7 +683,7 @@ footer {
 /* ── RESPONSIVE ──────────────────────────────────────── */
 @media (min-width: 701px) and (max-width: 1024px) {
   nav { padding: 0 1.8rem; }
-  .feat-grid, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .feat-grid, .grid-3, .games-grid { grid-template-columns: repeat(2, 1fr); }
   .cmd { grid-template-columns: 180px 1fr; }
 }
 @media (max-width: 700px) {
@@ -655,7 +702,7 @@ footer {
   .hero-title { text-align: center; font-size: clamp(2.6rem, 14vw, 4.5rem); }
   .avatar { width: 85px; height: 85px; }
   .features-sec { padding: 2.5rem var(--pad-x) 5rem; }
-  .feat-grid, .grid-3 { grid-template-columns: 1fr; }
+  .feat-grid, .grid-3, .games-grid { grid-template-columns: 1fr; }
 
   .step { grid-template-columns: 38px 1fr; padding: 1.3rem 1rem; gap: 1rem; }
   .step-num { font-size: 1.3rem; }
