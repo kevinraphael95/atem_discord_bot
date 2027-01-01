@@ -1,14 +1,18 @@
 // ── COLONNES ─────────────────────────────────────────────
-const COLS = [
-  {k:'frameType', lb:'TYPE'},
-  {k:'race',      lb:'RACE'},
-  {k:'attribute', lb:'ATTRIBUT'},
-  {k:'level',     lb:'NIVEAU'},
-  {k:'atk',       lb:'ATK'},
-  {k:'def',       lb:'DEF'},
-  {k:'archetype', lb:'ARCHÉTYPE'},
-  {k:'ban',       lb:'BANLIST'},
-  {k:'format',    lb:'FORMAT'},
+// Les colonnes dépendent de la catégorie de la carte à trouver
+const MONSTER_COLS = [
+  ['frameType','SORTE'], ['attribute','ATTRIBUT'], ['race','TYPE'], ['level','NIV./RANG/LIEN'],
+  ['atk','ATK'], ['def','DEF'], ['effects','EFFETS'], ['archetype','ARCHÉTYPE'], ['year','SORTIE'],
+];
+const ST_COLS = [
+  ['race','ICÔNE'], ['effects','EFFETS'], ['archetype','ARCHÉTYPE'], ['ban','BANLIST'], ['year','SORTIE'],
+];
+const colsFor = c => c.cat === 'Monstre' ? MONSTER_COLS : ST_COLS;
+
+const EFFECTS = [
+  ['Détruit', /détrui|destruction/i], ['Annule', /annul/i], ['Bannit', /banni/i],
+  ['Pioche', /pioche[zr]/i], ['Cherche', /ajoute[rz][^.]*deck[^.]*main/i],
+  ['Invoc. Spé.', /spécialement|invocation spéciale/i], ['Cimetière', /cimetière/i],
 ];
 const MAX = 8;
 const $ = id => document.getElementById(id);
@@ -75,7 +79,13 @@ function normFormat(misc) {
 }
 
 function normalize(raw) {
+  const frame = normFrame(raw.frameType);
+  const misc = raw.misc_info?.[0] || {};
   return {
+    cat:       frame === 'Magie' || frame === 'Piège' ? frame : 'Monstre',
+    effects:   raw.frameType?.startsWith('normal') ? [] : EFFECTS.filter(e => e[1].test(raw.desc || '')).map(e => e[0]),
+    year:      Number((misc.tcg_date || '').slice(0, 4)) || 0,
+    views:     misc.views || 0,
     id:        raw.id,
     name:      raw.name,
     frameType: normFrame(raw.frameType),
@@ -182,9 +192,15 @@ function dayNum() {
   return Math.floor((t - s) / 86400000);
 }
 
+// Cartes à trouver : les 1500 plus consultées, pour éviter les inconnues
+function targets() {
+  return CARDS.filter(c => c.year && c.frameType !== 'Jeton' && c.frameType !== 'Skill')
+    .sort((a, b) => b.views - a.views || a.id - b.id).slice(0, 1500);
+}
+
 function todayCard() {
-  const d = dayNum();
-  return seededShuffle(CARDS, d ^ 0xA7E)[d % CARDS.length];
+  const d = dayNum(), pool = targets();
+  return seededShuffle(pool, d ^ 0xA7E)[d % pool.length];
 }
 
 function todayKey() {
@@ -195,32 +211,39 @@ function todayKey() {
 // ── COMPARAISON ───────────────────────────────────────────
 
 function cmp(m, t) {
-  const dAtk = Math.abs((m.atk < 0 ? 0 : m.atk) - (t.atk < 0 ? 0 : t.atk));
-  const dDef = Math.abs((m.def < 0 ? 0 : m.def) - (t.def < 0 ? 0 : t.def));
-  const dLvl = Math.abs(m.level - t.level);
-  return [
-    { v: m.frameType, s: m.frameType === t.frameType ? 'correct' : 'wrong',    a: '' },
-    { v: m.race,      s: m.race      === t.race      ? 'correct' : 'wrong',    a: '' },
-    { v: m.attribute, s: m.attribute === t.attribute ? 'correct' : 'wrong',    a: '' },
-    { v: m.level === 0 ? '—' : m.level,
-                      s: m.level === t.level ? 'correct' : dLvl <= 1 ? 'close' : 'wrong',
-                      a: m.level < t.level ? '▲' : m.level > t.level ? '▼' : '' },
-    { v: m.atk < 0 ? '—' : m.atk,
-                      s: m.atk === t.atk ? 'correct' : dAtk <= 500 ? 'close' : 'wrong',
-                      a: m.atk < t.atk ? '▲' : m.atk > t.atk ? '▼' : '' },
-    { v: m.def < 0 ? '—' : m.def,
-                      s: m.def === t.def ? 'correct' : dDef <= 500 ? 'close' : 'wrong',
-                      a: m.def < t.def ? '▲' : m.def > t.def ? '▼' : '' },
-    { v: m.archetype, s: m.archetype === t.archetype ? 'correct' : 'wrong',    a: '' },
-    { v: m.ban,       s: m.ban === t.ban ? 'correct' : 'wrong',                a: '' },
-    { v: m.format,    s: m.format === t.format ? 'correct' : 'wrong',          a: '' },
-  ];
+  const exact = k => ({ v: m[k], s: m[k] === t[k] ? 'correct' : 'wrong', a: '' });
+  const num = (k, near, none) => ({
+    v: m[k] === none ? '—' : m[k],
+    s: m[k] === t[k] ? 'correct'
+      : m[k] !== none && t[k] !== none && Math.abs(m[k] - t[k]) <= near ? 'close' : 'wrong',
+    a: m[k] === none || t[k] === none ? '' : m[k] < t[k] ? '▲' : m[k] > t[k] ? '▼' : '',
+  });
+  return colsFor(t).map(([k]) => {
+    if (k === 'level') return num(k, 1, 0);
+    if (k === 'atk' || k === 'def') return num(k, 500, -1);
+    if (k === 'year') return num(k, 2, 0);
+    if (k === 'effects') {
+      const common = m.effects.filter(e => t.effects.includes(e)).length;
+      const same = common === m.effects.length && common === t.effects.length;
+      return { v: m.effects.join(', ') || 'Aucun', s: same ? 'correct' : common ? 'close' : 'wrong', a: '' };
+    }
+    return exact(k);
+  });
+}
+
+// Annonce la catégorie et adapte l'en-tête du tableau
+const grid = n => '2fr repeat(' + n + ', minmax(0, 1fr))';
+function setCols(t) {
+  const cols = colsFor(t), th = document.querySelector('.th');
+  th.innerHTML = '<div>CARTE</div>' + cols.map(c => '<div>' + c[1] + '</div>').join('');
+  th.style.gridTemplateColumns = grid(cols.length);
+  $('catInfo').textContent = 'La carte à trouver est : ' + t.cat;
 }
 
 // ── RENDU ─────────────────────────────────────────────────
 
 function mkRow(m, f, tgt) {
-  const row = document.createElement('div'); row.className = 'row';
+  const row = document.createElement('div'); row.className = 'row'; row.style.gridTemplateColumns = grid(f.length);
   const nc = document.createElement('div');
   nc.className = 'cell ' + (m.name === tgt.name ? 'correct' : 'wrong');
   nc.textContent = m.name; row.appendChild(nc);
@@ -242,10 +265,10 @@ function mkCard(m, f, tgt) {
   badge.innerHTML = m.frameType + '<br>' + (m.attribute !== '—' ? m.attribute : m.race);
   top.appendChild(nm); top.appendChild(badge); card.appendChild(top);
   const g = document.createElement('div'); g.className = 'cgrid';
-  COLS.forEach((col, i) => {
+  colsFor(tgt).forEach((col, i) => {
     const x = f[i];
     const cc = document.createElement('div'); cc.className = 'cc ' + x.s;
-    const lb = document.createElement('div'); lb.className = 'cl'; lb.textContent = col.lb;
+    const lb = document.createElement('div'); lb.className = 'cl'; lb.textContent = col[1];
     const vl = document.createElement('div'); vl.className = 'cv';
     vl.innerHTML = x.v + (x.a ? '<span style="font-size:.5rem;opacity:.8"> ' + x.a + '</span>' : '');
     cc.appendChild(lb); cc.appendChild(vl); g.appendChild(cc);
@@ -264,6 +287,7 @@ let sQ = [], sQi = 0, sCur = null, sG = [], sSel = -1, sOver = false, sRec = 0;
 
 function initGame() {
   tgt = todayCard();
+  setCols(tgt);
   loadD();
   if (!dOver) foc();
 }
@@ -282,7 +306,7 @@ function switchMode(m) {
   $('flash').classList.remove('on');
   document.body.classList.toggle('survival-mode', m === 'survival');
   if (m === 'daily') {
-    $('send').classList.remove('on'); clr();
+    $('send').classList.remove('on'); clr(); setCols(tgt);
     dG.forEach(x => { mkRow(x.m, x.f, tgt); mkCard(x.m, x.f, tgt); });
     updDots();
     if (dOver) showDRes(dG.some(x => x.m.name === tgt.name));
@@ -296,7 +320,7 @@ function switchMode(m) {
       clr();
       if (!sCur) sInit();
       else sG.forEach(x => { mkRow(x.m, x.f, sCur); mkCard(x.m, x.f, sCur); });
-      updSUI(); $('gi').disabled = false; $('gbtn').disabled = false; foc();
+      setCols(sCur); updSUI(); $('gi').disabled = false; $('gbtn').disabled = false; foc();
     }
   }
 }
@@ -307,7 +331,7 @@ function foc() { setTimeout(() => $('gi').focus(), 60); }
 
 function saveD(won) {
   try {
-    localStorage.setItem('ygog_v2_fr', JSON.stringify({
+    localStorage.setItem('ygog_v3_fr', JSON.stringify({
       date: todayKey(),
       guesses: dG.map(x => ({ n: x.m.name })),
       over: dOver, won
@@ -317,7 +341,7 @@ function saveD(won) {
 
 function loadD() {
   try {
-    const s = JSON.parse(localStorage.getItem('ygog_v2_fr'));
+    const s = JSON.parse(localStorage.getItem('ygog_v3_fr'));
     if (!s || s.date !== todayKey()) return;
     for (const sv of (s.guesses || [])) {
       const fr = CARDS.find(x => x.name === sv.n); if (!fr) continue;
@@ -386,7 +410,7 @@ function saveRec() {
   try { localStorage.setItem('ygog_surv', JSON.stringify({ best: sRec })); } catch(e) {}
 }
 function rndQ() {
-  const a = CARDS.slice();
+  const a = targets();
   for (let i = a.length-1; i > 0; i--) {
     const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]];
   }
@@ -398,7 +422,7 @@ function sInit() {
 }
 function sNext() {
   if(sQi>=sQ.length){ sQ=rndQ(); sQi=0; }
-  sCur=sQ[sQi++]; sG=[]; clr();
+  sCur=sQ[sQi++]; sG=[]; clr(); setCols(sCur);
   $('flash').classList.remove('on');
   $('gi').disabled=false; $('gbtn').disabled=false;
   foc(); updSUI();
@@ -456,6 +480,7 @@ function subD() {
   const inp=$('gi'); const v=inp.value.trim(); if(!v) return;
   const m=CARDS.find(x=>x.name.toLowerCase()===v.toLowerCase());
   if(!m){ shake(inp,'Carte introuvable…'); return; }
+  if(m.cat!==tgt.cat){ shake(inp,'Propose une carte '+tgt.cat+' !'); return; }
   if(dG.find(x=>x.m.name===m.name)){ shake(inp,'Déjà essayée !'); return; }
   const f=cmp(m,tgt); dG.push({m,f});
   mkRow(m,f,tgt); mkCard(m,f,tgt); updDots();
@@ -470,6 +495,7 @@ function subS() {
   const inp=$('gi'); const v=inp.value.trim(); if(!v) return;
   const m=CARDS.find(x=>x.name.toLowerCase()===v.toLowerCase());
   if(!m){ shake(inp,'Carte introuvable…'); return; }
+  if(m.cat!==sCur.cat){ shake(inp,'Propose une carte '+sCur.cat+' !'); return; }
   if(sG.find(x=>x.m.name===m.name)){ shake(inp,'Déjà essayée !'); return; }
   const f=cmp(m,sCur); sG.push({m,f});
   mkRow(m,f,sCur); mkCard(m,f,sCur);
@@ -494,11 +520,12 @@ function onIn() {
   const l=$('acl'); l.innerHTML='';
   if(mode==='daily') dSel=-1; else sSel=-1;
   if(!v||!loaded) return;
+  const cat=(mode==='daily'?tgt:sCur)?.cat;
   const done=new Set((mode==='daily'?dG:sG).map(x=>x.m.name));
 
   // Tri : commence par le terme en premier, puis contient
-  const starts = CARDS.filter(x=>x.name.toLowerCase().startsWith(v) && !done.has(x.name));
-  const contains = CARDS.filter(x=>!x.name.toLowerCase().startsWith(v) && x.name.toLowerCase().includes(v) && !done.has(x.name));
+  const starts = CARDS.filter(x=>x.cat===cat && x.name.toLowerCase().startsWith(v) && !done.has(x.name));
+  const contains = CARDS.filter(x=>x.cat===cat && !x.name.toLowerCase().startsWith(v) && x.name.toLowerCase().includes(v) && !done.has(x.name));
   const results = [...starts, ...contains].slice(0, 10);
 
   results.forEach(x=>{
@@ -533,4 +560,3 @@ function toggleHelp(){ $('hpanel').classList.toggle('on'); }
 loadRec();
 updDots();
 loadCards();
-
