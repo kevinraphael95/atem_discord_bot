@@ -1,0 +1,64 @@
+/* Thème commun des mini-jeux, à charger APRÈS style.css */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap');
+
+:root,[data-theme="shadowrealm"]{
+  --void:#120e24;--deep:#191433;--panel:#211a43;--surface:#2b2355;--rim:#3a3070;
+  --border:rgba(214,178,94,.24);--gold:#d6a945;--gold-lt:#f6d479;
+  --white:#fffaf0;--text:#ece7fb;--muted:#b6aed6;--dim:#8a82ad;
+}
+[data-theme="whitedragon"]{
+  --void:#e9eef8;--deep:#f3f6fc;--panel:#fff;--surface:#e4eaf7;--rim:#cdd7ee;
+  --border:rgba(48,76,150,.22);--gold:#9a6a08;--gold-lt:#7d5500;
+  --white:#101936;--text:#1c2647;--muted:#4c587d;--dim:#6d789b;
+}
+body{font-family:'Nunito Sans',system-ui,sans-serif;line-height:1.55;
+  background:radial-gradient(ellipse 90% 55% at 50% 0,var(--surface),var(--void) 70%) fixed,var(--void)}
+.atmo,.orbs{display:none}
+.pttl .t1{font-family:'Cinzel',Georgia,serif;font-weight:800;color:var(--gold-lt);
+  background:none;-webkit-text-fill-color:currentColor;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pttl .t2,.psub{color:var(--muted)}
+
+/* Barre de score */
+.hud,.sbar,.dbar,.y-top{background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:.6rem 1.4rem}
+.hud{flex-wrap:wrap;justify-content:center}
+.hud-val,.sv-n{font-family:'Cinzel',Georgia,serif;color:var(--gold-lt)}
+
+/* Panneaux : double filet doré, comme le cadre d'une carte */
+.card-box,.card-panel,.desc-card,.illu-frame,.hand-section,.y-start,.y-bubble,.y-result,.rbanner,.send,.hpanel{
+  background:var(--panel);border:1px solid var(--gold);border-radius:10px;
+  box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--border),0 14px 32px rgba(0,0,0,.24)}
+.card-box,.card-panel,.desc-card,.hand-section,.y-start,.y-bubble{padding:1.4rem}
+.illu-frame{padding:10px}
+.card-box.correct,.card-panel.correct{border-color:var(--ok-bd)}
+.card-box.wrong,.card-panel.wrong{border-color:var(--ko-bd)}
+.y-qtext{font-family:'Cinzel',Georgia,serif;font-size:1.2rem;color:var(--white)}
+
+/* Boutons */
+.btn,.guess-btn,.action-btn,.choice-btn,.y-btn,.y-startbtn,.y-restart,.mbtn,.gbtn,.hbtn,.xbtn,.xbtn2,.r2btn,.lang-btn,.key{
+  font-family:'Nunito Sans',system-ui,sans-serif;font-weight:800;letter-spacing:0;border-radius:8px;
+  cursor:pointer;transition:transform .12s,filter .12s}
+:is(.btn,.guess-btn,.action-btn,.choice-btn,.y-btn,.y-startbtn,.y-restart,.mbtn,.gbtn,.hbtn,.key):hover:not(:disabled){filter:brightness(1.14);transform:translateY(-2px)}
+:is(a,button,input):focus-visible{outline:3px solid var(--gold-lt);outline-offset:2px}
+button:disabled{cursor:default}
+.btn-gold,.y-startbtn,.gbtn{background:linear-gradient(#f6d479,#c8932c);color:#231704;border:0;box-shadow:0 4px 0 #8a6218}
+.choice-btn,.key,.y-btn{background:var(--surface);border:1px solid var(--rim);color:var(--text)}
+.choice-btn{min-height:3.2rem;padding:.8rem 1rem}
+.choice-btn.correct,.key.correct{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-tx);opacity:1}
+.choice-btn.wrong,.key.wrong{background:var(--ko-bg);border-color:var(--ko-bd);color:var(--ko-tx)}
+.y-btn.yes{border-color:var(--ok-bd)} .y-btn.no{border-color:var(--ko-bd)}
+
+/* Champs, cartes, divers */
+.gi{border-radius:8px;background:var(--deep);border:1px solid var(--rim);color:var(--text)}
+.acl,.tw{border-radius:8px}
+.card-thumb,.card-chip-img,#illu-img,#yRimg,.rimg{border-radius:6px}
+.card-chip{border-radius:10px;border:1px solid var(--gold);background:var(--surface)}
+.timer-wrap,.countdown-wrap,.y-prog-bar{border-radius:99px;overflow:hidden}
+.game-flash.on,.flash.on{border-radius:8px;font-weight:800}
+.letter-box:not(.separator){border-radius:6px;background:var(--surface)}
+.pendu-ascii{border-radius:10px;background:var(--deep);padding:1rem 1.6rem}
+
+@media (max-width:560px){
+  .hud,.sbar,.dbar,.y-top{border-radius:14px;padding:.6rem}
+  .choices{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
