@@ -252,3 +252,20 @@ function magicRestart() {
 
   renderQuestion();
 }
+
+
+function startGame() {
+  document.getElementById('yStart').style.display = 'none';
+  document.getElementById('yGame').style.display = 'flex';
+  magicLoadCards();
+}
+
+function answer(ans) {
+  magicAnswer(ans);
+}
+
+function restart() {
+  document.getElementById('yStart').style.display = 'none';
+  document.getElementById('yGame').style.display = 'flex';
+  magicRestart();
+}

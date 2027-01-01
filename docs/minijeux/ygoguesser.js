@@ -533,3 +533,4 @@ function toggleHelp(){ $('hpanel').classList.toggle('on'); }
 loadRec();
 updDots();
 loadCards();
+

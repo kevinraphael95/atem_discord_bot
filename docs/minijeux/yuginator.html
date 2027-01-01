@@ -6,21 +6,9 @@
 <title>Yuginator — Atem</title>
 <script>try{var t=localStorage.getItem('atem-theme');document.documentElement.setAttribute('data-theme',t==='whitedragon'?'whitedragon':'shadowrealm')}catch(e){}</script>
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/minijeux.css">
 <script src="../js/nav.js" defer></script>
 <script src="yuginator.js" defer></script>
-<script>
-  function startGame() {
-    document.getElementById('yStart').style.display = 'none';
-    document.getElementById('yGame').style.display = 'flex';
-    yugiLoadCards();
-  }
-  function answer(ans) { yugiAnswer(ans); }
-  function restart() {
-    document.getElementById('yStart').style.display = 'none';
-    document.getElementById('yGame').style.display = 'flex';
-    yugiRestart();
-  }
-</script>
 </head>
 <body>
 <div class="atmo"></div>

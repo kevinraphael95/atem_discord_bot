@@ -1295,3 +1295,16 @@ function yugiRestart() {
 }
 
 // ── BOOTSTRAP : startGame() → yugiLoadCards() → yugiInit()
+
+
+  function startGame() {
+    document.getElementById('yStart').style.display = 'none';
+    document.getElementById('yGame').style.display = 'flex';
+    yugiLoadCards();
+  }
+  function answer(ans) { yugiAnswer(ans); }
+  function restart() {
+    document.getElementById('yStart').style.display = 'none';
+    document.getElementById('yGame').style.display = 'flex';
+    yugiRestart();
+  }

@@ -8,27 +8,11 @@
 
 <script>try{var t=localStorage.getItem('atem-theme');document.documentElement.setAttribute('data-theme',t==='whitedragon'?'whitedragon':'shadowrealm')}catch(e){}</script>
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/minijeux.css">
 
 <script src="../js/nav.js" defer></script>
 <script src="magicator.js" defer></script>
 
-<script>
-function startGame() {
-  document.getElementById('yStart').style.display = 'none';
-  document.getElementById('yGame').style.display = 'flex';
-  magicLoadCards();
-}
-
-function answer(ans) {
-  magicAnswer(ans);
-}
-
-function restart() {
-  document.getElementById('yStart').style.display = 'none';
-  document.getElementById('yGame').style.display = 'flex';
-  magicRestart();
-}
-</script>
 </head>
 
 <body class="magicator">
@@ -120,7 +104,7 @@ function restart() {
       </div>
     </div>
 
-    <div class="y-bubble">
+    <div class="y-bubble" id="yBubble">
 
       <div class="y-qnum" id="yQnum">
         QUESTION 1
